@@ -101,6 +101,35 @@ function addFavoriteTags(x){
   else if(matched>0)alert(`${x.name||'お気に入り'}のタグはすべて既に選択されています。変更はありません。`);
   else alert(`${x.name||'お気に入り'}から一致する登録タグを見つけられませんでした。タグ管理で登録名・NovelAIタグを確認してください。`);
 }
+function removeFavoriteTags(x){
+  if(!x)return;
+  const allTags=db.categories.flatMap(c=>c.tags);
+  let removed=0, matched=0;
+  const removeMatch=found=>{if(found){matched++;if(chosen[tagKey(found)]){chosen[tagKey(found)]=false;removed++}}};
+  const saved=Array.isArray(x.selectedTags)?x.selectedTags:[];
+  saved.forEach(t=>{
+    if(typeof t==='string'){
+      removeMatch(allTags.find(a=>a[1]===t||a[0]===t));
+    }else if(t&&typeof t==='object'){
+      const label=t.label??t.name??t.displayName??'';
+      const value=t.value??t.tag??t.prompt??'';
+      const found=allTags.find(a=>(label&&a[0]===label&&(!value||a[1]===value))||(value&&a[1]===value))||
+                  allTags.find(a=>label&&a[0]===label);
+      removeMatch(found);
+    }
+  });
+  if(matched===0){
+    const tokens=new Set(String(x.positive||'').split(',').map(v=>v.trim()).filter(Boolean));
+    allTags.forEach(t=>{
+      const parts=String(t[1]).split(',').map(v=>v.trim()).filter(Boolean);
+      if(parts.length&&parts.every(v=>tokens.has(v)))removeMatch(t);
+    });
+  }
+  render();build();
+  if(removed>0)alert(`${x.name||'お気に入り'}に含まれるタグ ${removed}件のチェックを外しました。他のお気に入りやタグは維持しています。`);
+  else if(matched>0)alert(`${x.name||'お気に入り'}のタグはチェックされていません。`);
+  else alert(`${x.name||'お気に入り'}に一致する登録タグが見つかりませんでした。`);
+}
 function loadSaved(x){
 $('workPick').value='';$('charPick').value='';$('outfitPick').innerHTML='<option value="">衣装なし</option>';chosen={};
 const allTags=db.categories.flatMap(c=>c.tags);
@@ -128,9 +157,10 @@ function renderSaved(){
   const selectedFilter=$('builderFavFilter').value||'all';
   $('builderFavTagRefs').innerHTML=favTags.map(t=>`<button type="button" class="fav-tag-btn ${selectedFilter===t?'active':''}" data-fav-tag-filter="${esc(t)}">${esc(t)}</button>`).join('')||'<span class="muted">管理タグはまだありません</span>';
   const filtered=db.favorites.map((x,i)=>({x,i})).filter(({x})=>selectedFilter==='all'||(Array.isArray(x.managementTags)&&x.managementTags.includes(selectedFilter)));
-  $('builderFavs').innerHTML=filtered.map(({x,i})=>`<div class="item"><div class="words"><b>${esc(x.name||'お気に入り '+(i+1))}</b>${tagMarkup(x)}<small>${esc(x.positive)}</small></div><button class="primary" data-builder-use="${i}">使う</button><button data-builder-edit="${i}">編集</button><button class="danger" data-builder-delete="${i}">削除</button></div>`).join('')||'<p class="muted">該当するお気に入りはありません。</p>';
+  $('builderFavs').innerHTML=filtered.map(({x,i})=>`<div class="item"><div class="words"><b>${esc(x.name||'お気に入り '+(i+1))}</b>${tagMarkup(x)}<small>${esc(x.positive)}</small></div><button class="primary" data-builder-use="${i}">使う</button><button data-builder-unuse="${i}">解除</button><button data-builder-edit="${i}">編集</button><button class="danger" data-builder-delete="${i}">削除</button></div>`).join('')||'<p class="muted">該当するお気に入りはありません。</p>';
   document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{let [t,i]=b.dataset.load.split(':');loadSaved((t==='f'?db.favorites:db.history)[+i])});
   document.querySelectorAll('[data-builder-use]').forEach(b=>b.onclick=()=>addFavoriteTags(db.favorites[+b.dataset.builderUse]));
+  document.querySelectorAll('[data-builder-unuse]').forEach(b=>b.onclick=()=>removeFavoriteTags(db.favorites[+b.dataset.builderUnuse]));
   document.querySelectorAll('[data-edit-fav],[data-builder-edit]').forEach(b=>b.onclick=()=>openFavEditor(db.favorites[+(b.dataset.editFav??b.dataset.builderEdit)]));
   document.querySelectorAll('[data-rf],[data-builder-delete]').forEach(b=>b.onclick=()=>{let i=+(b.dataset.rf??b.dataset.builderDelete);if(confirm('このお気に入りを削除しますか？')){db.favorites.splice(i,1);save();render()}});
   $('builderFavTagRefs').querySelectorAll('[data-fav-tag-filter]').forEach(b=>b.onclick=()=>{$('builderFavFilter').value=b.dataset.favTagFilter;renderSaved()});
