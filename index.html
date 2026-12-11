@@ -97,9 +97,6 @@ function addFavoriteTags(x){
     });
   }
   render();build();
-  if(added>0)alert(`${x.name||'お気に入り'}：${added}件のタグを追加しました。既存の選択はそのまま残しています。`);
-  else if(matched>0)alert(`${x.name||'お気に入り'}のタグはすべて既に選択されています。変更はありません。`);
-  else alert(`${x.name||'お気に入り'}から一致する登録タグを見つけられませんでした。タグ管理で登録名・NovelAIタグを確認してください。`);
 }
 function removeFavoriteTags(x){
   if(!x)return;
@@ -126,9 +123,6 @@ function removeFavoriteTags(x){
     });
   }
   render();build();
-  if(removed>0)alert(`${x.name||'お気に入り'}に含まれるタグ ${removed}件のチェックを外しました。他のお気に入りやタグは維持しています。`);
-  else if(matched>0)alert(`${x.name||'お気に入り'}のタグはチェックされていません。`);
-  else alert(`${x.name||'お気に入り'}に一致する登録タグが見つかりませんでした。`);
 }
 function loadSaved(x){
 $('workPick').value='';$('charPick').value='';$('outfitPick').innerHTML='<option value="">衣装なし</option>';chosen={};
