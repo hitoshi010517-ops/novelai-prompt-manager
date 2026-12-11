@@ -1,4 +1,4 @@
-const CACHE = 'nai-prompt-manager-v7';
+const CACHE = 'nai-prompt-manager-v8';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
