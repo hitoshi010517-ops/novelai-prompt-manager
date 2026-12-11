@@ -108,10 +108,9 @@ function renderSaved(){
   const selectedFilter=$('builderFavFilter').value||'all';
   $('builderFavTagRefs').innerHTML=favTags.map(t=>`<button type="button" class="fav-tag-btn ${selectedFilter===t?'active':''}" data-fav-tag-filter="${esc(t)}">${esc(t)}</button>`).join('')||'<span class="muted">管理タグはまだありません</span>';
   const filtered=db.favorites.map((x,i)=>({x,i})).filter(({x})=>selectedFilter==='all'||(Array.isArray(x.managementTags)&&x.managementTags.includes(selectedFilter)));
-  $('builderFavs').innerHTML=filtered.map(({x,i})=>`<div class="item"><div class="words"><b>${esc(x.name||'お気に入り '+(i+1))}</b>${tagMarkup(x)}<small>${esc(x.positive)}</small></div><button data-builder-fav="${i}">置換</button><button class="primary" data-builder-add="${i}">追加</button><button data-builder-edit="${i}">編集</button><button class="danger" data-builder-delete="${i}">削除</button></div>`).join('')||'<p class="muted">該当するお気に入りはありません。</p>';
+  $('builderFavs').innerHTML=filtered.map(({x,i})=>`<div class="item"><div class="words"><b>${esc(x.name||'お気に入り '+(i+1))}</b>${tagMarkup(x)}<small>${esc(x.positive)}</small></div><button class="primary" data-builder-use="${i}">使う</button><button data-builder-edit="${i}">編集</button><button class="danger" data-builder-delete="${i}">削除</button></div>`).join('')||'<p class="muted">該当するお気に入りはありません。</p>';
   document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{let [t,i]=b.dataset.load.split(':');loadSaved((t==='f'?db.favorites:db.history)[+i])});
-  document.querySelectorAll('[data-builder-fav]').forEach(b=>b.onclick=()=>loadSaved(db.favorites[+b.dataset.builderFav]));
-  document.querySelectorAll('[data-builder-add]').forEach(b=>b.onclick=()=>addFavoriteTags(db.favorites[+b.dataset.builderAdd]));
+  document.querySelectorAll('[data-builder-use]').forEach(b=>b.onclick=()=>addFavoriteTags(db.favorites[+b.dataset.builderUse]));
   document.querySelectorAll('[data-edit-fav],[data-builder-edit]').forEach(b=>b.onclick=()=>openFavEditor(db.favorites[+(b.dataset.editFav??b.dataset.builderEdit)]));
   document.querySelectorAll('[data-rf],[data-builder-delete]').forEach(b=>b.onclick=()=>{let i=+(b.dataset.rf??b.dataset.builderDelete);if(confirm('このお気に入りを削除しますか？')){db.favorites.splice(i,1);save();render()}});
   $('builderFavTagRefs').querySelectorAll('[data-fav-tag-filter]').forEach(b=>b.onclick=()=>{$('builderFavFilter').value=b.dataset.favTagFilter;renderSaved()});
