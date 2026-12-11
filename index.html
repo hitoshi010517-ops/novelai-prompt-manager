@@ -19,7 +19,7 @@ label{display:block;color:var(--m);font-size:12px;margin:10px 0 5px}input,select
 </style></head><body>
 <header><div class="head"><div><h1>✦ NovelAI Prompt Manager</h1><p>キャラクター・衣装・タグをまとめて管理</p></div><button id="install" class="hidden">アプリをインストール</button></div></header>
 <main><nav class="tabs"><button class="tab active" data-tab="builder">作成</button><button class="tab" data-tab="chars">キャラクター・衣装</button><button class="tab" data-tab="tags">タグ管理</button><button class="tab" data-tab="neg">Negative</button><button class="tab" data-tab="saved">お気に入り・履歴</button><button class="tab" data-tab="image">画像から登録</button><button class="tab" data-tab="settings">設定</button></nav>
-<section id="builder" class="section active"><div class="two"><div class="panel"><h2>① プロンプト作成</h2><label>作品名で絞り込み</label><select id="workPick"><option value="">すべての作品</option></select><label>キャラクター</label><select id="charPick"></select><label>衣装</label><select id="outfitPick"></select><div class="notice">作品名でキャラクターを絞り込めます。キャラクター基本タグ＋衣装タグ＋選択タグを自動結合します。</div><div id="catPicks"></div><label>追加タグ（カンマ区切り）</label><textarea id="extra" placeholder="masterpiece, best quality"></textarea><h3>Positive Prompt</h3><div class="output" id="positive"></div><div class="row"><button class="primary" id="copyP">コピー</button><button id="histSave">履歴保存</button><button id="favSave">★ お気に入り</button></div></div>
+<section id="builder" class="section active"><div class="two"><div class="panel"><h2>① プロンプト作成</h2><label>作品名で絞り込み</label><select id="workPick"><option value="">すべての作品</option></select><label>キャラクター</label><select id="charPick"></select><label>衣装</label><select id="outfitPick"></select><div class="notice">作品名でキャラクターを絞り込めます。キャラクター基本タグ＋衣装タグ＋選択タグを自動結合します。</div><div class="row" style="margin:10px 0"><button type="button" id="clearTagChecks">チェックしたタグを一括解除</button></div><div id="catPicks"></div><label>追加タグ（カンマ区切り）</label><textarea id="extra" placeholder="masterpiece, best quality"></textarea><h3>Positive Prompt</h3><div class="output" id="positive"></div><div class="row"><button class="primary" id="copyP">コピー</button><button id="histSave">履歴保存</button><button id="favSave">★ お気に入り</button></div></div>
 <div class="panel"><h2>② Negative Prompt</h2><label>テンプレート</label><select id="negPick"></select><div class="output" id="negOut"></div><div class="row"><button class="primary" id="copyN">コピー</button><button id="bothSave">両方を履歴保存</button></div><h3>ランダム組み合わせ</h3><button id="random">🎲 ランダム生成</button> <button id="clear">選択解除</button><h3>★ お気に入りリスト</h3><label>管理タグで絞り込み</label><select id="builderFavFilter"><option value="all">すべてのお気に入り</option></select><div id="builderFavTagRefs" class="chips" style="margin:8px 0 12px"></div><div id="builderFavs"></div></div></div></section>
 <section id="chars" class="section"><div class="two"><div class="panel"><h2>キャラクター登録</h2><label>名前</label><input id="cName" placeholder="例：オリジナルキャラクター"><label>作品名・メモ</label><input id="cWork" list="workNames" placeholder="作品名を入力・過去の作品名から選択"><datalist id="workNames"></datalist><label>基本タグ（髪・目・顔など）</label><textarea id="cTags" placeholder="1girl, blonde hair, long hair, red eyes"></textarea><button class="primary" id="addC">キャラクター保存</button></div><div class="panel"><h2>衣装登録</h2><label>キャラクター</label><select id="outfitChar"></select><label>衣装名</label><input id="oName" placeholder="制服・水着・私服"><label>衣装タグ</label><textarea id="oTags" placeholder="school uniform, blazer, pleated skirt"></textarea><button class="primary" id="addO">衣装保存</button></div></div><div class="panel"><h2>登録済みキャラクター</h2><div id="charList"></div></div></section>
 <section id="tags" class="section"><div class="two"><div class="panel"><h2>タグ追加</h2><label>カテゴリ</label><select id="tagCat"></select><label>表示名</label><input id="tagLabel"><label>NovelAIタグ</label><input id="tagVal"><button class="primary" id="addTag">タグ登録</button><h3>カテゴリ追加</h3><input id="catName" placeholder="アクセサリー"><button id="addCat">カテゴリを追加</button></div><div class="panel"><h2>登録タグ</h2><select id="tagFilter"></select><div id="tagList"></div></div></div></section>
@@ -71,15 +71,35 @@ renderSaved();$('stats').textContent=`キャラクター ${db.characters.length}
 function addFavoriteTags(x){
   if(!x)return;
   const allTags=db.categories.flatMap(c=>c.tags);
-  let added=0;
-  if(Array.isArray(x.selectedTags)){
-    x.selectedTags.forEach(t=>{const found=allTags.find(a=>a[0]===t.label&&a[1]===t.value)||allTags.find(a=>a[1]===t.value);if(found&&!chosen[tagKey(found)]){chosen[tagKey(found)]=true;added++}});
-  }else{
-    const tokens=String(x.positive||'').split(',').map(v=>v.trim()).filter(Boolean), tokenSet=new Set(tokens);
-    allTags.forEach(t=>{const parts=String(t[1]).split(',').map(v=>v.trim()).filter(Boolean);if(parts.length&&parts.every(v=>tokenSet.has(v))&&!chosen[tagKey(t)]){chosen[tagKey(t)]=true;added++}});
+  let added=0, matched=0;
+  const addMatch=found=>{if(found){matched++;if(!chosen[tagKey(found)]){chosen[tagKey(found)]=true;added++}}};
+  const saved=Array.isArray(x.selectedTags)?x.selectedTags:[];
+  saved.forEach(t=>{
+    if(typeof t==='string'){
+      const exact=allTags.find(a=>a[1]===t||a[0]===t);
+      if(exact)addMatch(exact);
+      return;
+    }
+    if(t&&typeof t==='object'){
+      const label=t.label??t.name??t.displayName??'';
+      const value=t.value??t.tag??t.prompt??'';
+      const found=allTags.find(a=>(label&&a[0]===label&&(!value||a[1]===value))||(value&&a[1]===value))||
+                  allTags.find(a=>label&&a[0]===label);
+      if(found)addMatch(found);
+    }
+  });
+  if(matched===0){
+    const tokens=String(x.positive||'').split(',').map(v=>v.trim()).filter(Boolean);
+    const tokenSet=new Set(tokens);
+    allTags.forEach(t=>{
+      const parts=String(t[1]).split(',').map(v=>v.trim()).filter(Boolean);
+      if(parts.length&&parts.every(v=>tokenSet.has(v)))addMatch(t);
+    });
   }
   render();build();
-  alert(`${esc(x.name||'お気に入り')} のタグを追加しました（新規 ${added} 件）。既に選択されているタグは重複しません。`);
+  if(added>0)alert(`${x.name||'お気に入り'}：${added}件のタグを追加しました。既存の選択はそのまま残しています。`);
+  else if(matched>0)alert(`${x.name||'お気に入り'}のタグはすべて既に選択されています。変更はありません。`);
+  else alert(`${x.name||'お気に入り'}から一致する登録タグを見つけられませんでした。タグ管理で登録名・NovelAIタグを確認してください。`);
 }
 function loadSaved(x){
 $('workPick').value='';$('charPick').value='';$('outfitPick').innerHTML='<option value="">衣装なし</option>';chosen={};
@@ -145,6 +165,7 @@ $('addCat').onclick=()=>{let n=$('catName').value.trim();if(!n)return alert('カ
 $('addNeg').onclick=()=>{let n=$('nName').value.trim(),v=$('nVal').value.trim();if(!n||!v)return alert('名前と内容を入力');db.negatives.push({id:uid(),name:n,value:v});$('nName').value=$('nVal').value='';save();render()};
 $('random').onclick=()=>{chosen={};db.categories.forEach(c=>{if(c.tags.length){let count=Math.random()<.3?2:1;for(let j=0;j<count;j++){let i=Math.floor(Math.random()*c.tags.length);chosen[tagKey(c.tags[i])]=true}}});render()};
 $('clear').onclick=()=>{chosen={};$('charPick').value='';$('outfitPick').innerHTML='<option value="">衣装なし</option>';$('extra').value='';render()};
+$('clearTagChecks').onclick=()=>{if(!confirm('チェックしたタグをすべて解除しますか？'))return;chosen={};render();build()};
 async function copy(t){if(!t)return alert('コピーする内容がありません');try{await navigator.clipboard.writeText(t);alert('コピーしました')}catch(e){let x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();document.execCommand('copy');x.remove();alert('コピーしました')}}
 $('copyP').onclick=()=>copy($('positive').textContent);$('copyN').onclick=()=>copy($('negOut').textContent);
 function snap(){return{id:uid(),positive:$('positive').textContent,negative:$('negOut').textContent,extra:$('extra').value,selectedTags:db.categories.flatMap(c=>c.tags.filter(t=>chosen[tagKey(t)]).map(t=>({label:t[0],value:t[1]}))),date:new Date().toISOString()}}
