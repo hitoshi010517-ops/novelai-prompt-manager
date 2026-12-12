@@ -13,26 +13,35 @@ label{display:block;color:var(--m);font-size:12px;margin:10px 0 5px}input,select
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row button{flex:0 0 auto}.muted{color:var(--m);font-size:12px}.two{display:grid;grid-template-columns:1fr;gap:10px}
 .output{background:#10131c;border:1px solid #414861;border-radius:10px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:75px}
 .chips{display:flex;flex-wrap:wrap;gap:7px}.chip{display:inline-flex;align-items:center;gap:6px;background:#292f42;border:1px solid #414861;border-radius:999px;padding:6px 9px;font-size:13px;margin:0}.chip input{width:auto;margin:0;padding:0}
-.item{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#151925;border:1px solid var(--line);border-radius:10px;padding:9px;margin:7px 0}.words{min-width:0;overflow-wrap:anywhere;flex:1}.item small{display:block;color:var(--m);font-size:12px}.item button{padding:7px 9px}.fav-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.fav-tag{display:inline-block;border:1px solid #625a91;background:#302b49;color:#ddd7ff;border-radius:999px;padding:2px 8px;font-size:11px}.fav-tag-btn{border:1px solid #625a91;background:#302b49;color:#ddd7ff;border-radius:999px;padding:5px 10px;font-size:12px}.fav-tag-btn.active{background:var(--a);color:#171426;border-color:var(--a)}.fav-dialog{position:fixed;inset:0;background:#000b;z-index:20;display:none;align-items:center;justify-content:center;padding:16px}.fav-dialog.open{display:flex}.fav-dialog-card{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--p);border:1px solid var(--line);border-radius:15px;padding:16px}.fav-tag-choice{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#151925;border-radius:999px;padding:7px 10px;margin:4px}.fav-tag-choice input{width:auto}
+/* 作成画面：カテゴリを長押しドラッグで並べ替え */
+#catPicks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;align-items:start}
+.category-card{min-width:0;background:#171b27;border:1px solid var(--line);border-radius:12px;padding:10px;transition:border-color .12s,opacity .12s,transform .12s}
+.category-card h3{display:flex;align-items:center;gap:8px;margin:0 0 9px;font-size:14px}
+.category-drag{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;border:1px solid var(--line);border-radius:8px;background:#252b3b;color:var(--m);font-size:18px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.category-drag:active{cursor:grabbing}
+.category-card.dragging{opacity:.48;border:2px dashed var(--a);transform:scale(.98)}
+.category-card.drop-target{border:2px solid var(--a);background:#24283a}
+.drag-hint{font-size:11px;color:var(--m);font-weight:400;margin-left:auto}
+@media(max-width:560px){#catPicks{grid-template-columns:1fr}}
+.item{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#151925;border:1px solid var(--line);border-radius:10px;padding:9px;margin:7px 0}.words{min-width:0;overflow-wrap:anywhere;flex:1}.item small{display:block;color:var(--m);font-size:12px}.item button{padding:7px 9px}
 .section{display:none}.section.active{display:block}.notice{border-left:3px solid #72ddc5;background:#172522;padding:9px 11px;border-radius:5px;font-size:12px;margin:10px 0}.hidden{display:none!important}.preview{max-width:100%;max-height:210px;object-fit:contain;border-radius:9px;margin-top:8px}footer{text-align:center;color:var(--m);font-size:11px;padding:12px}
 @media(min-width:800px){.two{grid-template-columns:1fr 1fr}.panel{padding:17px}}@media(max-width:420px){.head button{font-size:12px;padding:8px}}
 </style></head><body>
 <header><div class="head"><div><h1>✦ NovelAI Prompt Manager</h1><p>キャラクター・衣装・タグをまとめて管理</p></div><button id="install" class="hidden">アプリをインストール</button></div></header>
 <main><nav class="tabs"><button class="tab active" data-tab="builder">作成</button><button class="tab" data-tab="chars">キャラクター・衣装</button><button class="tab" data-tab="tags">タグ管理</button><button class="tab" data-tab="neg">Negative</button><button class="tab" data-tab="saved">お気に入り・履歴</button><button class="tab" data-tab="image">画像から登録</button><button class="tab" data-tab="settings">設定</button></nav>
-<section id="builder" class="section active"><div class="two"><div class="panel"><h2>① プロンプト作成</h2><label>作品名で絞り込み</label><select id="workPick"><option value="">すべての作品</option></select><label>キャラクター</label><select id="charPick"></select><label>衣装</label><select id="outfitPick"></select><div class="notice">作品名でキャラクターを絞り込めます。キャラクター基本タグ＋衣装タグ＋選択タグを自動結合します。</div><div class="row" style="margin:10px 0"><button type="button" id="clearTagChecks">チェックしたタグを一括解除</button></div><div id="catPicks"></div><label>追加タグ（カンマ区切り）</label><textarea id="extra" placeholder="masterpiece, best quality"></textarea><h3>Positive Prompt</h3><div class="output" id="positive"></div><div class="row"><button class="primary" id="copyP">コピー</button><button id="histSave">履歴保存</button><button id="favSave">★ お気に入り</button></div></div>
-<div class="panel"><h2>② Negative Prompt</h2><label>テンプレート</label><select id="negPick"></select><div class="output" id="negOut"></div><div class="row"><button class="primary" id="copyN">コピー</button><button id="bothSave">両方を履歴保存</button></div><h3>ランダム組み合わせ</h3><button id="random">🎲 ランダム生成</button> <button id="clear">選択解除</button><h3>★ お気に入りリスト</h3><label>管理タグで絞り込み</label><select id="builderFavFilter"><option value="all">すべてのお気に入り</option></select><div id="builderFavTagRefs" class="chips" style="margin:8px 0 12px"></div><div id="builderFavs"></div></div></div></section>
+<section id="builder" class="section active"><div class="two"><div class="panel"><h2>① プロンプト作成</h2><label>作品名で絞り込み</label><select id="workPick"><option value="">すべての作品</option></select><label>キャラクター</label><select id="charPick"></select><label>衣装</label><select id="outfitPick"></select><div class="notice">作品名でキャラクターを絞り込めます。キャラクター基本タグ＋衣装タグ＋選択タグを自動結合します。</div><div id="catPicks"></div><label>追加タグ（カンマ区切り）</label><textarea id="extra" placeholder="masterpiece, best quality"></textarea><h3>Positive Prompt</h3><div class="output" id="positive"></div><div class="row"><button class="primary" id="copyP">コピー</button><button id="histSave">履歴保存</button><button id="favSave">★ お気に入り</button></div><h3>★ お気に入りから呼び出し</h3><div id="builderFavs"></div></div>
+<div class="panel"><h2>② Negative Prompt</h2><label>テンプレート</label><select id="negPick"></select><div class="output" id="negOut"></div><div class="row"><button class="primary" id="copyN">コピー</button><button id="bothSave">両方を履歴保存</button></div><h3>ランダム組み合わせ</h3><button id="random">🎲 ランダム生成</button> <button id="clear">選択解除</button></div></div></section>
 <section id="chars" class="section"><div class="two"><div class="panel"><h2>キャラクター登録</h2><label>名前</label><input id="cName" placeholder="例：オリジナルキャラクター"><label>作品名・メモ</label><input id="cWork" list="workNames" placeholder="作品名を入力・過去の作品名から選択"><datalist id="workNames"></datalist><label>基本タグ（髪・目・顔など）</label><textarea id="cTags" placeholder="1girl, blonde hair, long hair, red eyes"></textarea><button class="primary" id="addC">キャラクター保存</button></div><div class="panel"><h2>衣装登録</h2><label>キャラクター</label><select id="outfitChar"></select><label>衣装名</label><input id="oName" placeholder="制服・水着・私服"><label>衣装タグ</label><textarea id="oTags" placeholder="school uniform, blazer, pleated skirt"></textarea><button class="primary" id="addO">衣装保存</button></div></div><div class="panel"><h2>登録済みキャラクター</h2><div id="charList"></div></div></section>
 <section id="tags" class="section"><div class="two"><div class="panel"><h2>タグ追加</h2><label>カテゴリ</label><select id="tagCat"></select><label>表示名</label><input id="tagLabel"><label>NovelAIタグ</label><input id="tagVal"><button class="primary" id="addTag">タグ登録</button><h3>カテゴリ追加</h3><input id="catName" placeholder="アクセサリー"><button id="addCat">カテゴリを追加</button></div><div class="panel"><h2>登録タグ</h2><select id="tagFilter"></select><div id="tagList"></div></div></div></section>
 <section id="neg" class="section"><div class="two"><div class="panel"><h2>Negative追加</h2><label>名前</label><input id="nName" placeholder="基本品質改善"><label>Negative Prompt</label><textarea id="nVal" placeholder="lowres, bad anatomy, bad hands"></textarea><button class="primary" id="addNeg">保存</button></div><div class="panel"><h2>登録済み</h2><div id="negList"></div></div></div></section>
 <section id="saved" class="section"><div class="two"><div class="panel"><h2>★ お気に入り</h2><div id="favs"></div></div><div class="panel"><h2>履歴</h2><div id="hist"></div><button class="danger" id="clearHist">履歴削除</button></div></div></section>
 <section id="image" class="section"><div class="two"><div class="panel"><h2>画像を参考にタグ登録</h2><label>参考画像</label><input id="imgFile" type="file" accept="image/*"><img id="imgPreview" class="preview hidden"><label>登録名</label><input id="imgName"><label>画像から読み取ったタグ</label><textarea id="imgTags" placeholder="long hair, blue eyes, standing"></textarea><button class="primary" id="imgRegister">タグ登録</button><div class="notice">この版は画像を表示して手入力したタグを登録します。AIによる画像自動解析ではありません。画像ファイル自体は保存しません。</div></div><div class="panel"><h2>登録先</h2><label>カテゴリ</label><select id="imgCat"></select></div></div></section>
 <section id="settings" class="section"><div class="panel"><h2>データ管理</h2><div class="notice">データはこのiPadのブラウザ内に保存されます。SafariのWebサイトデータ削除で消える可能性があるため、JSONバックアップを定期的に保存してください。</div><div class="row"><button class="primary" id="export">JSONバックアップ</button><label class="btn">バックアップ読み込み<input id="import" type="file" accept=".json,application/json" hidden></label></div><p id="stats" class="muted"></p></div></section>
-<div id="favDialog" class="fav-dialog" role="dialog" aria-modal="true" aria-labelledby="favDialogTitle"><div class="fav-dialog-card"><h2 id="favDialogTitle">お気に入り登録</h2><label>お気に入り名</label><input id="favNameInput" placeholder="例：高品質イラスト"><label>登録済み管理タグを検索・選択（複数選択可）</label><input id="favTagSearch" type="search" placeholder="過去のタグ名を入力して検索"><div class="muted" style="margin:5px 0">候補のタグをタップすると、このお気に入りに反映されます。</div><div id="favTagChoices" class="chips"></div><label>新しい管理タグを追加</label><div class="row"><input id="favNewTagInput" placeholder="例：背景"><button id="favAddTagBtn">タグ追加</button></div><div class="row" style="margin-top:14px"><button class="primary" id="favDialogSave">保存</button><button id="favDialogCancel">キャンセル</button></div></div></div>
 <footer>NovelAI非公式ツール • ローカル保存 • 画像生成はNovelAIで行ってください</footer></main>
 <script>
 const KEY='nai-prompt-pwa-v1',uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());
 const seed={categories:[{id:'quality',name:'品質・画風',tags:[['最高品質','masterpiece, best quality'],['アニメ塗り','anime coloring']]},{id:'pose',name:'ポーズ',tags:[['立ち姿','standing'],['座る','sitting'],['寝る','lying']]},{id:'face',name:'表情',tags:[['笑顔','smile'],['照れ','blush'],['無表情','expressionless']]},{id:'composition',name:'構図',tags:[['全身','full body'],['上半身','upper body'],['顔アップ','portrait']]},{id:'background',name:'背景',tags:[['シンプル','simple background'],['屋外','outdoors'],['寝室','bedroom']]}],characters:[],negatives:[{id:uid(),name:'基本品質改善',value:'lowres, worst quality, bad quality, blurry, bad anatomy, bad hands, extra fingers, missing fingers'}],favorites:[],history:[]};
-let db;try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=structuredClone(seed)};Object.keys(seed).forEach(k=>{if(!db[k])db[k]=structuredClone(seed[k])});if(!Array.isArray(db.favoriteTags))db.favoriteTags=[];db.favorites.forEach(f=>{(Array.isArray(f.managementTags)?f.managementTags:[]).forEach(t=>{if(t&&!db.favoriteTags.includes(t))db.favoriteTags.push(t)})});
+let db;try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=structuredClone(seed)};Object.keys(seed).forEach(k=>{if(!db[k])db[k]=structuredClone(seed[k])});
 let chosen={};const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function join(...v){return [...new Set(v.flatMap(x=>String(x||'').split(',')).map(x=>x.trim()).filter(Boolean))].join(', ')}
@@ -42,6 +51,50 @@ function currentOutfit(){return currentChar()?.outfits.find(o=>o.id===$('outfitP
 function build(){let c=currentChar(),o=currentOutfit(),tags=db.categories.flatMap(cat=>cat.tags.filter(t=>chosen[tagKey(t)]).map(t=>t[1]));$('positive').textContent=join(c?.tags,o?.tags,tags.join(', '),$('extra').value)}
 function tab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id))}
 document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>tab(x.dataset.tab));
+function setupCategoryDrag(){
+ const host=$('catPicks');let holdTimer=null,active=null,startX=0,startY=0,dragging=false;
+ const clearState=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}host.querySelectorAll('.category-card').forEach(el=>el.classList.remove('dragging','drop-target'));active=null;dragging=false};
+ host.querySelectorAll('.category-drag').forEach(handle=>{
+  handle.onpointerdown=e=>{
+   if(e.button!==undefined&&e.button!==0)return;
+   const card=handle.closest('.category-card');if(!card)return;
+   startX=e.clientX;startY=e.clientY;active=card;dragging=false;
+   try{handle.setPointerCapture(e.pointerId)}catch(_){}
+   holdTimer=setTimeout(()=>{dragging=true;card.classList.add('dragging');if(navigator.vibrate)navigator.vibrate(20)},380);
+  };
+  handle.onpointermove=e=>{
+   if(!active)return;
+   const dx=e.clientX-startX,dy=e.clientY-startY;
+   if(!dragging&&Math.hypot(dx,dy)>9){if(holdTimer){clearTimeout(holdTimer);holdTimer=null}clearState();return}
+   if(!dragging)return;
+   e.preventDefault();
+   host.querySelectorAll('.category-card').forEach(el=>el.classList.remove('drop-target'));
+   const under=document.elementFromPoint(e.clientX,e.clientY);
+   const target=under?.closest?.('.category-card');
+   if(target&&target!==active&&host.contains(target))target.classList.add('drop-target');
+  };
+  const finish=e=>{
+   if(!active)return;
+   if(holdTimer){clearTimeout(holdTimer);holdTimer=null}
+   const moving=active;
+   if(dragging){
+    const under=document.elementFromPoint(e.clientX,e.clientY);
+    const target=under?.closest?.('.category-card');
+    if(target&&target!==moving&&host.contains(target)){
+     const r=target.getBoundingClientRect();
+     const after=(e.clientY>r.top+r.height/2)||(Math.abs(e.clientY-(r.top+r.height/2))<r.height*.18&&e.clientX>r.left+r.width/2);
+     host.insertBefore(moving,after?target.nextSibling:target);
+     const order=[...host.querySelectorAll('.category-card')].map(el=>el.dataset.categoryId);
+     db.categories.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));save();
+    }
+   }
+   clearState();
+   if(dragging)render();
+  };
+  handle.onpointerup=finish;handle.onpointercancel=clearState;
+  handle.onlostpointercapture=()=>{if(active&&!dragging)clearState()};
+ });
+}
 function render(){
 let oldFilter=$('tagFilter').value||'all';let catOptions=db.categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
 ['tagCat','imgCat'].forEach(id=>$(id).innerHTML=catOptions);
@@ -54,8 +107,9 @@ let oldChar=$('charPick').value, oldWork=$('workPick')?.value||'';
  $('charPick').innerHTML='<option value="">キャラクターなし</option>'+visibleChars.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
  if(visibleChars.some(c=>c.id===oldChar))$('charPick').value=oldChar;
 $('outfitChar').innerHTML='<option value="">選択してください</option>'+$('charPick').innerHTML.replace('<option value="">キャラクターなし</option>','');
-$('catPicks').innerHTML=db.categories.map(c=>`<h3>${esc(c.name)}</h3><div class="chips">${c.tags.map((t,i)=>`<label class="chip"><input type="checkbox" data-k="${c.id}_${i}" ${chosen[tagKey(t)]?'checked':''}>${esc(t[0])}</label>`).join('')}</div>`).join('');
+$('catPicks').innerHTML=db.categories.map(c=>`<div class="category-card" data-category-id="${c.id}"><h3><span class="category-drag" role="button" aria-label="${esc(c.name)}をドラッグして並べ替え" title="長押ししてドラッグ">⠿</span><span>${esc(c.name)}</span><span class="drag-hint">長押しで移動</span></h3><div class="chips">${c.tags.map((t,i)=>`<label class="chip"><input type="checkbox" data-k="${c.id}_${i}" ${chosen[tagKey(t)]?'checked':''}>${esc(t[0])}</label>`).join('')}</div></div>`).join('');
 $('catPicks').querySelectorAll('input').forEach(x=>x.onchange=()=>{let [cid,idx]=x.dataset.k.split('_');let t=db.categories.find(c=>c.id===cid)?.tags[+idx];if(t)chosen[tagKey(t)]=x.checked;build()});
+setupCategoryDrag();
 $('negPick').innerHTML='<option value="">選択してください</option>'+db.negatives.map(n=>`<option value="${n.id}">${esc(n.name)}</option>`).join('');
 $('negList').innerHTML=db.negatives.map(n=>`<div class="item"><div class="words"><b>${esc(n.name)}</b><small>${esc(n.value)}</small></div><button class="danger" data-dn="${n.id}">削除</button></div>`).join('')||'<p class="muted">未登録</p>';
 $('negList').querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{db.negatives=db.negatives.filter(n=>n.id!==b.dataset.dn);save();render()});
@@ -68,62 +122,6 @@ $('tagList').querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{let [id,i]=
 $('tagList').querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{let [id,i]=b.dataset.et.split(':');let t=db.categories.find(c=>c.id===id)?.tags[+i];if(!t)return;let label=prompt('表示名',t[0]);if(label===null)return;let value=prompt('NovelAIタグ',t[1]);if(value===null)return;if(!label.trim()||!value.trim())return alert('表示名とNovelAIタグは空欄にできません');t[0]=label.trim();t[1]=value.trim();save();render()});
 $('tagList').querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{let [id,i]=b.dataset.mt.split(':');let from=db.categories.find(c=>c.id===id),tag=from?.tags[+i];if(!tag)return;let choices=db.categories.filter(c=>c.id!==id);if(!choices.length)return alert('移動先のカテゴリがありません。先にカテゴリを追加してください。');let menu=choices.map((c,n)=>`${n+1}. ${c.name}`).join('\n');let answer=prompt('移動先のカテゴリ番号を入力してください\n'+menu,'1');if(answer===null)return;let dest=choices[Number(answer)-1];if(!dest)return alert('正しい番号を入力してください');from.tags.splice(+i,1);dest.tags.push(tag);save();render()});
 renderSaved();$('stats').textContent=`キャラクター ${db.characters.length}件 / タグ ${db.categories.reduce((n,c)=>n+c.tags.length,0)}件 / お気に入り ${db.favorites.length}件 / 履歴 ${db.history.length}件`;build()}
-function addFavoriteTags(x){
-  if(!x)return;
-  const allTags=db.categories.flatMap(c=>c.tags);
-  let added=0, matched=0;
-  const addMatch=found=>{if(found){matched++;if(!chosen[tagKey(found)]){chosen[tagKey(found)]=true;added++}}};
-  const saved=Array.isArray(x.selectedTags)?x.selectedTags:[];
-  saved.forEach(t=>{
-    if(typeof t==='string'){
-      const exact=allTags.find(a=>a[1]===t||a[0]===t);
-      if(exact)addMatch(exact);
-      return;
-    }
-    if(t&&typeof t==='object'){
-      const label=t.label??t.name??t.displayName??'';
-      const value=t.value??t.tag??t.prompt??'';
-      const found=allTags.find(a=>(label&&a[0]===label&&(!value||a[1]===value))||(value&&a[1]===value))||
-                  allTags.find(a=>label&&a[0]===label);
-      if(found)addMatch(found);
-    }
-  });
-  if(matched===0){
-    const tokens=String(x.positive||'').split(',').map(v=>v.trim()).filter(Boolean);
-    const tokenSet=new Set(tokens);
-    allTags.forEach(t=>{
-      const parts=String(t[1]).split(',').map(v=>v.trim()).filter(Boolean);
-      if(parts.length&&parts.every(v=>tokenSet.has(v)))addMatch(t);
-    });
-  }
-  render();build();
-}
-function removeFavoriteTags(x){
-  if(!x)return;
-  const allTags=db.categories.flatMap(c=>c.tags);
-  let removed=0, matched=0;
-  const removeMatch=found=>{if(found){matched++;if(chosen[tagKey(found)]){chosen[tagKey(found)]=false;removed++}}};
-  const saved=Array.isArray(x.selectedTags)?x.selectedTags:[];
-  saved.forEach(t=>{
-    if(typeof t==='string'){
-      removeMatch(allTags.find(a=>a[1]===t||a[0]===t));
-    }else if(t&&typeof t==='object'){
-      const label=t.label??t.name??t.displayName??'';
-      const value=t.value??t.tag??t.prompt??'';
-      const found=allTags.find(a=>(label&&a[0]===label&&(!value||a[1]===value))||(value&&a[1]===value))||
-                  allTags.find(a=>label&&a[0]===label);
-      removeMatch(found);
-    }
-  });
-  if(matched===0){
-    const tokens=new Set(String(x.positive||'').split(',').map(v=>v.trim()).filter(Boolean));
-    allTags.forEach(t=>{
-      const parts=String(t[1]).split(',').map(v=>v.trim()).filter(Boolean);
-      if(parts.length&&parts.every(v=>tokens.has(v)))removeMatch(t);
-    });
-  }
-  render();build();
-}
 function loadSaved(x){
 $('workPick').value='';$('charPick').value='';$('outfitPick').innerHTML='<option value="">衣装なし</option>';chosen={};
 const allTags=db.categories.flatMap(c=>c.tags);
@@ -137,48 +135,7 @@ if(Array.isArray(x.selectedTags)){
 }
 $('negOut').textContent=x.negative||'';tab('builder');render();build();
 }
-let favEditId=null;
-let selectedFavManagementTags=new Set();
-function renderSaved(){
-  const favTags=[...new Set([...(db.favoriteTags||[]),...db.favorites.flatMap(x=>Array.isArray(x.managementTags)?x.managementTags:[])].map(t=>String(t).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));
-  db.favoriteTags=favTags;
-  const oldBuilderFilter=$('builderFavFilter').value||'all';
-  $('builderFavFilter').innerHTML='<option value="all">すべてのお気に入り</option>'+favTags.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
-  if(favTags.includes(oldBuilderFilter))$('builderFavFilter').value=oldBuilderFilter;
-  function tagMarkup(x){const tags=Array.isArray(x.managementTags)?x.managementTags:[];return tags.length?`<div class="fav-tags">${tags.map(t=>`<span class="fav-tag">${esc(t)}</span>`).join('')}</div>`:'<small>管理タグ：未設定</small>'}
-  function list(a,type){return a.map((x,i)=>`<div class="item"><div class="words"><b>${esc(x.name||new Date(x.date).toLocaleString())}</b>${type==='fav'?tagMarkup(x):''}<small>${esc(x.positive)}</small><small>Negative: ${esc(x.negative||'')}</small></div><button data-load="${type}:${i}">呼出</button>${type==='fav'?`<button data-edit-fav="${i}">編集</button><button class="danger" data-rf="${i}">削除</button>`:''}</div>`).join('')||'<p class="muted">まだありません。</p>'}
-  $('favs').innerHTML=list(db.favorites,'f');$('hist').innerHTML=list(db.history,'h');
-  const selectedFilter=$('builderFavFilter').value||'all';
-  $('builderFavTagRefs').innerHTML=favTags.map(t=>`<button type="button" class="fav-tag-btn ${selectedFilter===t?'active':''}" data-fav-tag-filter="${esc(t)}">${esc(t)}</button>`).join('')||'<span class="muted">管理タグはまだありません</span>';
-  const filtered=db.favorites.map((x,i)=>({x,i})).filter(({x})=>selectedFilter==='all'||(Array.isArray(x.managementTags)&&x.managementTags.includes(selectedFilter)));
-  $('builderFavs').innerHTML=filtered.map(({x,i})=>`<div class="item"><div class="words"><b>${esc(x.name||'お気に入り '+(i+1))}</b>${tagMarkup(x)}<small>${esc(x.positive)}</small></div><button class="primary" data-builder-use="${i}">使う</button><button data-builder-unuse="${i}">解除</button><button data-builder-edit="${i}">編集</button><button class="danger" data-builder-delete="${i}">削除</button></div>`).join('')||'<p class="muted">該当するお気に入りはありません。</p>';
-  document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{let [t,i]=b.dataset.load.split(':');loadSaved((t==='f'?db.favorites:db.history)[+i])});
-  document.querySelectorAll('[data-builder-use]').forEach(b=>b.onclick=()=>addFavoriteTags(db.favorites[+b.dataset.builderUse]));
-  document.querySelectorAll('[data-builder-unuse]').forEach(b=>b.onclick=()=>removeFavoriteTags(db.favorites[+b.dataset.builderUnuse]));
-  document.querySelectorAll('[data-edit-fav],[data-builder-edit]').forEach(b=>b.onclick=()=>openFavEditor(db.favorites[+(b.dataset.editFav??b.dataset.builderEdit)]));
-  document.querySelectorAll('[data-rf],[data-builder-delete]').forEach(b=>b.onclick=()=>{let i=+(b.dataset.rf??b.dataset.builderDelete);if(confirm('このお気に入りを削除しますか？')){db.favorites.splice(i,1);save();render()}});
-  $('builderFavTagRefs').querySelectorAll('[data-fav-tag-filter]').forEach(b=>b.onclick=()=>{$('builderFavFilter').value=b.dataset.favTagFilter;renderSaved()});
-}
-function openFavEditor(id=null){
-  favEditId=id;const x=id?db.favorites.find(f=>f.id===id):null;
-  $('favDialogTitle').textContent=x?'お気に入り編集':'お気に入り登録';
-  $('favNameInput').value=x?.name||('お気に入り '+new Date().toLocaleString());
-  $('favNewTagInput').value='';$('favTagSearch').value='';selectedFavManagementTags=new Set(x?.managementTags||[]);renderFavTagChoices();
-  $('favDialog').classList.add('open');
-}
-function renderFavTagChoices(){
-  const keep=[...selectedFavManagementTags];
-  const tags=[...new Set([...(db.favoriteTags||[]),...db.favorites.flatMap(f=>Array.isArray(f.managementTags)?f.managementTags:[])])].sort((a,b)=>a.localeCompare(b,'ja'));
-  const query=($('favTagSearch')?.value||'').trim().toLocaleLowerCase('ja');
-  const visible=tags.filter(t=>!query||t.toLocaleLowerCase('ja').includes(query));
-  $('favTagChoices').innerHTML=visible.map(t=>`<label class="fav-tag-choice"><input type="checkbox" value="${esc(t)}" ${keep.includes(t)?'checked':''}>${esc(t)}</label>`).join('')||'<span class="muted">一致する登録済みタグはありません。新しいタグを追加できます。</span>';
-  $('favTagChoices').querySelectorAll('input[type=checkbox]').forEach(box=>box.onchange=()=>{if(box.checked)selectedFavManagementTags.add(box.value);else selectedFavManagementTags.delete(box.value)});
-}
-$('favTagSearch').oninput=()=>renderFavTagChoices();
-$('favAddTagBtn').onclick=()=>{const t=$('favNewTagInput').value.trim();if(!t)return alert('管理タグ名を入力してください');if(!db.favoriteTags.includes(t))db.favoriteTags.push(t);selectedFavManagementTags.add(t);$('favNewTagInput').value='';renderFavTagChoices();save()};
-$('favDialogCancel').onclick=()=>{$('favDialog').classList.remove('open');favEditId=null;$('favTagSearch').value='';selectedFavManagementTags=new Set()};
-$('favDialogSave').onclick=()=>{const name=$('favNameInput').value.trim();if(!name)return alert('お気に入り名を入力してください');const managementTags=[...selectedFavManagementTags];managementTags.forEach(t=>{if(!db.favoriteTags.includes(t))db.favoriteTags.push(t)});if(favEditId){const x=db.favorites.find(f=>f.id===favEditId);if(x){x.name=name;x.managementTags=managementTags}}else{const selectedTags=db.categories.flatMap(c=>c.tags.filter(t=>chosen[tagKey(t)]).map(t=>({label:t[0],value:t[1]})));const tagOnlyPrompt=join(selectedTags.map(t=>t.value).join(', '));const x={id:uid(),name,managementTags,selectedTags,positive:tagOnlyPrompt,negative:'',extra:'',date:new Date().toISOString()};db.favorites.unshift(x)}save();$('favDialog').classList.remove('open');favEditId=null;$('favTagSearch').value='';selectedFavManagementTags=new Set();render();alert('お気に入りを保存しました')};
-$('builderFavFilter').onchange=renderSaved;
+function renderSaved(){function list(a,type){return a.map((x,i)=>`<div class="item"><div class="words"><b>${esc(x.name||new Date(x.date).toLocaleString())}</b><small>${esc(x.positive)}</small><small>Negative: ${esc(x.negative||'')}</small></div><button data-load="${type}:${i}">呼出</button>${type==='fav'?`<button data-rename-fav="${i}">名前編集</button><button class="danger" data-rf="${i}">削除</button>`:''}</div>`).join('')||'<p class="muted">まだありません。</p>'}$('favs').innerHTML=list(db.favorites,'f');$('hist').innerHTML=list(db.history,'h');$('builderFavs').innerHTML=db.favorites.map((x,i)=>`<div class="item"><div class="words"><b>${esc(x.name||'お気に入り '+(i+1))}</b><small>${esc(x.positive)}</small></div><button data-builder-fav="${i}">使う</button></div>`).join('')||'<p class="muted">お気に入りはまだありません。</p>';document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{let [t,i]=b.dataset.load.split(':');loadSaved((t==='f'?db.favorites:db.history)[+i])});document.querySelectorAll('[data-builder-fav]').forEach(b=>b.onclick=()=>loadSaved(db.favorites[+b.dataset.builderFav]));document.querySelectorAll('[data-rename-fav]').forEach(b=>b.onclick=()=>{let x=db.favorites[+b.dataset.renameFav];if(!x)return;let name=prompt('お気に入りの名前',x.name||'');if(name===null)return;if(!name.trim())return alert('名前を入力してください');x.name=name.trim();save();render()});document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{db.favorites.splice(+b.dataset.rf,1);save();render()})}
 $('workPick').onchange=()=>{$('charPick').value='';$('outfitPick').innerHTML='<option value="">衣装なし</option>';render();};
 $('charPick').onchange=()=>{let c=currentChar();$('outfitPick').innerHTML='<option value="">衣装なし</option>'+(c?c.outfits.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join(''):'');build()};$('outfitPick').onchange=build;$('extra').oninput=build;
 $('negPick').onchange=()=>{$('negOut').textContent=db.negatives.find(n=>n.id===$('negPick').value)?.value||''};
@@ -189,12 +146,11 @@ $('addCat').onclick=()=>{let n=$('catName').value.trim();if(!n)return alert('カ
 $('addNeg').onclick=()=>{let n=$('nName').value.trim(),v=$('nVal').value.trim();if(!n||!v)return alert('名前と内容を入力');db.negatives.push({id:uid(),name:n,value:v});$('nName').value=$('nVal').value='';save();render()};
 $('random').onclick=()=>{chosen={};db.categories.forEach(c=>{if(c.tags.length){let count=Math.random()<.3?2:1;for(let j=0;j<count;j++){let i=Math.floor(Math.random()*c.tags.length);chosen[tagKey(c.tags[i])]=true}}});render()};
 $('clear').onclick=()=>{chosen={};$('charPick').value='';$('outfitPick').innerHTML='<option value="">衣装なし</option>';$('extra').value='';render()};
-$('clearTagChecks').onclick=()=>{if(!confirm('チェックしたタグをすべて解除しますか？'))return;chosen={};render();build()};
 async function copy(t){if(!t)return alert('コピーする内容がありません');try{await navigator.clipboard.writeText(t);alert('コピーしました')}catch(e){let x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();document.execCommand('copy');x.remove();alert('コピーしました')}}
 $('copyP').onclick=()=>copy($('positive').textContent);$('copyN').onclick=()=>copy($('negOut').textContent);
 function snap(){return{id:uid(),positive:$('positive').textContent,negative:$('negOut').textContent,extra:$('extra').value,selectedTags:db.categories.flatMap(c=>c.tags.filter(t=>chosen[tagKey(t)]).map(t=>({label:t[0],value:t[1]}))),date:new Date().toISOString()}}
 $('histSave').onclick=$('bothSave').onclick=()=>{db.history.unshift(snap());db.history=db.history.slice(0,100);save();render();alert('履歴に保存しました')};
-$('favSave').onclick=()=>openFavEditor();
+$('favSave').onclick=()=>{let x=snap();x.name='お気に入り '+new Date().toLocaleString();db.favorites.unshift(x);save();render();alert('保存しました')};
 $('clearHist').onclick=()=>{if(confirm('履歴を削除しますか？')){db.history=[];save();render()}};
 let imageUrl;$('imgFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(f);$('imgPreview').src=imageUrl;$('imgPreview').classList.remove('hidden');if(!$('imgName').value)$('imgName').value=f.name.replace(/\\.[^.]+$/,'')};
 $('imgRegister').onclick=()=>{let c=db.categories.find(x=>x.id===$('imgCat').value),n=$('imgName').value.trim()||'画像参考',v=$('imgTags').value.trim();if(!v)return alert('タグを入力してください');c.tags.push([n,v]);$('imgTags').value='';save();render();alert('タグを登録しました')};
